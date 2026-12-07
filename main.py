@@ -83,7 +83,14 @@ def live_stats():
 
 
 def main():
-    stats = [("2,135", "commits"), ("43", "repositories"), ("2023", "building since")] if "--demo" in sys.argv else live_stats()
+    if "--demo" in sys.argv:
+        stats = [("2,135", "commits"), ("43", "repositories"), ("2023", "building since")]
+    else:
+        try:
+            stats = live_stats()
+        except Exception as exc:  # noqa: BLE001 - keep the current hero instead of failing the run
+            print(f"::warning::Could not fetch live stats, keeping current {OUT}: {exc}")
+            return
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(M.hero(K.HERO, stats))
