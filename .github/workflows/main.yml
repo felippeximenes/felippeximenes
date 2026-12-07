@@ -1,4 +1,4 @@
-name: Update profile README card
+name: Update profile hero
 
 on:
   schedule:
@@ -8,10 +8,7 @@ on:
   push:
     branches: [ main ]
     paths-ignore:
-      - 'dark_mode.svg'
-      - 'light_mode.svg'
-      - 'trophies_dark.svg'
-      - 'trophies_light.svg'
+      - 'assets/**'
 
 permissions:
   contents: write
@@ -31,20 +28,22 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Generate SVGs from live GitHub data
+      - name: Generate hero from live GitHub data
         env:
           ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
           GH_USERNAME: felippeximenes
-        run: python main.py
+        run: |
+          python build_static.py
+          python main.py
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dark_mode.svg light_mode.svg trophies_dark.svg trophies_light.svg
+          git add assets/
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update profile stats card [skip ci]"
+            git commit -m "chore: update profile hero [skip ci]"
             git push
           fi

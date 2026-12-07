@@ -1,1 +1,3 @@
 requests>=2.31.0
+fonttools>=4.47
+brotli>=1.1
